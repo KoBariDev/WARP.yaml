@@ -103,7 +103,8 @@
 除了内置的 VPN Gate 落地节点，管理面板还支持自己添加**链式落地代理**（SOCKS5 / HTTP / HTTPS 代理）：
 在「链式管理」面板点「添加代理」，可以**自定义代理**（填名称、协议、服务器、端口、可选用户名密码）
 或从 **CM 代理池**（项目自有代理列表仓库）里挑选已通过验证的代理一键添加。链式落地节点会渲染成标准 mihomo
-`socks5` / `http` 节点（HTTPS 代理写成 `http` + `tls: true` + `skip-cert-verify: true`，**跳过证书校验**），
+`socks5` / `http` 节点（HTTPS 代理写成 `http` + `tls: true` + `skip-cert-verify: true`，**跳过证书校验**，
+并强制 `alpn: ["http/1.1"]` 只协商 HTTP/1.1，避免客户端回落到 h2 导致连不上），
 统一带 `dialer-proxy: "🚀 节点选择"`（先经 WARP 再走落地代理），并按添加顺序排进「🏠 落地选择」分组。
 
 - 添加前必须通过代理可用性验证：经代理 CONNECT `www.iplocate.io:443` 并查询出口 IP，验证不通过不允许写入；
@@ -417,7 +418,8 @@ YAML 订阅在生成时同步取一份 VPN Gate 的公共中继列表，渲染�
   面板上前端拖拽成功后立即按新顺序重渲染并提交完整 id 顺序，失败则回滚为旧顺序并 toast / 日志提示；
   测试进行中与保存进行中禁止拖拽。
 - **渲染**：链式节点块（`socks5` → `type: socks5`；`http` → `type: http`；`https` → `type: http` +
-  `tls: true` + `skip-cert-verify: true`）带 `dialer-proxy: "🚀 节点选择"`，可选 `username` / `password`
+  `tls: true` + `skip-cert-verify: true` + `alpn: ["http/1.1"]`，强制只协商 HTTP/1.1，防止客户端回落到 h2）
+  带 `dialer-proxy: "🚀 节点选择"`，可选 `username` / `password`
   （仅两者都非空时输出），不输出 `udp`；按当前节点顺序（KV 数组顺序，默认添加顺序，可在面板拖拽调整）排在
   VPN Gate 节点之前进入「🏠 落地选择」。
   未添加任何链式节点时 YAML 输出与未启用该功能时等价（占位行整行删除、不留空行）。

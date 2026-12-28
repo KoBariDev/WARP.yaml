@@ -3417,18 +3417,6 @@ html[data-theme="dark"] .theme-toggle .icon-moon {
     opacity: 0.62;
 }
 
-.chain-card.is-removed .tag-src.is-removed {
-    opacity: 1;
-}
-
-/* 「已删除」小标签（灰卡卡片顶部） */
-.tag-src.is-removed {
-    border-color: transparent;
-    background: var(--surface-3);
-    color: var(--muted);
-    padding: 0 7px;
-}
-
 /* 拖拽手柄（桌面 20×36；≤660px 放大到 30×44 满足触控目标） */
 .chain-drag {
     display: inline-flex;

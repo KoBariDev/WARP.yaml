@@ -1,4 +1,4 @@
-const Version = '1.0', Build = '2026-12-27 16:03:10';
+const Version = '1.0', Build = '2026-12-28 18:39:25';
 /* =============================================================================
  * WARP订阅管理面板 — WARP -> mihomo 订阅生成（Cloudflare Workers / Pages 单文件后端）
  *
@@ -4680,7 +4680,8 @@ async function handleStats(env, method = "GET", ua = "") {
  *   - 添加前必须通过代理可用性验证（经代理 CONNECT www.iplocate.io:443 后查询出口信息），
  *     或携带由 /api/check 签发且仍在有效期内的验证凭据（verifyToken，见 12.2）；
  *     source 只影响命名，不再决定是否跳过验证。
- * 订阅渲染：YAML 分支里渲染为 mihomo socks5 / http 节点（https => http + tls + skip-cert-verify），
+ * 订阅渲染：YAML 分支里渲染为 mihomo socks5 / http 节点（https => http + tls + skip-cert-verify +
+ *   alpn: ["http/1.1"]，强制只协商 HTTP/1.1 以防客户端回落到 h2），
  *   均带 dialer-proxy: "🚀 节点选择"；按 KV 数组顺序（默认添加顺序，PATCH /api/chain 可重排）排在
  *   VPN Gate 节点之前进入「🏠 落地选择」分组。
  *   小火箭订阅不含链式节点。
@@ -5236,8 +5237,10 @@ async function verifyChainVerifyToken(env, proxy, token) {
 
 /**
  * 把一个链式落地节点渲染成 mihomo YAML 列表项（首字符 "\n"，整体缩进 2 空格）。
- * 字段：name / type / server / port / [tls / skip-cert-verify] / [username / password] / dialer-proxy。
- * https 代理写成 http + tls: true + skip-cert-verify: true；不写 udp 字段。
+ * 字段：name / type / server / port / [tls / skip-cert-verify / alpn] / [username / password] / dialer-proxy。
+ * https 代理写成 http + tls: true + skip-cert-verify: true + alpn: ["http/1.1"]；
+ *   alpn 强制限制为 http/1.1：落地代理是 HTTP/1.1 代理，客户端若协商到 h2 (HTTP/2) 会连不上；
+ *   仅 https 分支输出 alpn，socks5 / http 节点不受影响。不写 udp 字段。
  * @param {object} node 链式节点（需含 name / protocol / host / port）
  * @returns {string} YAML 列表项文本
  */
@@ -5254,6 +5257,8 @@ function renderChainProxy(node) {
     if (protocol === "https") {
         lines.push("    tls: true");
         lines.push("    skip-cert-verify: true");
+        // 强制 ALPN 只协商 http/1.1：落地代理本身是 HTTP/1.1 代理，回落到 h2 会连不上。
+        lines.push('    alpn: ["http/1.1"]');
     }
     if (node.username && node.password) {
         lines.push(`    username: ${JSON.stringify(String(node.username))}`);

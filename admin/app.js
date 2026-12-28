@@ -3969,10 +3969,6 @@
             authTag.appendChild(chainIcon("i-key"));
             top.appendChild(authTag);
         }
-        var removedTag = document.createElement("span");
-        removedTag.className = "tag-src is-removed";
-        removedTag.textContent = "已删除";
-        top.appendChild(removedTag);
         body.appendChild(top);
 
         var meta = document.createElement("div");
